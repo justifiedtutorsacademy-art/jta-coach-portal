@@ -76,6 +76,31 @@ body{background:linear-gradient(145deg,#f7faff 0%,#f5f0ff 55%,#eee8ff 100%)}
 #dashboardStatsRestored .stat small,#dashboardStatsRestored .num{display:block!important}
 @media(max-width:700px){#dashboardStatsRestored{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:460px){#dashboardStatsRestored .stat:last-child{grid-column:1/-1}}
+
+/* Weekly CBT rankings */
+.weekly-filter{display:grid;grid-template-columns:minmax(180px,240px) 1fr;gap:14px;align-items:end;margin:12px 0}
+.weekly-rank-summary{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.weekly-rank-summary span{display:inline-flex;align-items:center;padding:9px 12px;border-radius:12px;background:#edf3ff;color:#244b9a;font-size:12px;font-weight:800}
+.weekly-rank-list{display:grid;gap:10px;margin-top:12px}
+.weekly-rank-card{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--border);border-radius:16px;background:#fff;padding:13px}
+.weekly-rank-position{display:grid;place-items:center;min-height:54px;border-radius:13px;background:linear-gradient(135deg,#1f59bb,#7b32bd);color:#fff;font-weight:900;font-size:17px}
+.weekly-rank-name{font-weight:850;color:var(--navy);overflow-wrap:anywhere}
+.weekly-rank-meta{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5}
+.weekly-rank-score{font-weight:900;color:#224fa8;font-size:19px;text-align:right;white-space:nowrap}
+.weekly-rank-score small{display:block;font-size:10px;color:var(--muted);font-weight:700}
+.weekly-rank-detail{grid-column:1/-1;border-top:1px solid var(--border);padding-top:10px;margin-top:2px}
+.weekly-subject-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.weekly-subject{padding:10px;border-radius:11px;background:#f4f6ff;border:1px solid #e5e9f6}
+.weekly-subject strong{display:block;font-size:12px;color:var(--navy)}
+.weekly-subject span{display:block;margin-top:4px;font-size:14px;font-weight:850;color:#2755ad}
+.weekly-rank-actions{display:flex;gap:7px;justify-content:flex-end;margin-top:10px}
+.weekly-rank-actions button{border:1px solid #d9def0;border-radius:9px;padding:8px 10px;background:#f7f8ff;color:#244b9a;font-weight:800;font-size:12px}
+.weekly-unranked{margin-top:16px}
+.weekly-unranked h3{font-size:15px;margin:0 0 8px}
+.weekly-unranked-list{display:flex;flex-wrap:wrap;gap:7px}
+.weekly-unranked-list span{background:#f2f4f8;border:1px solid #e1e5ec;border-radius:9px;padding:7px 9px;color:#657086;font-size:12px}
+.weekly-empty{padding:18px;text-align:center;border:1px dashed #cbd5e1;border-radius:13px;color:var(--muted)}
+@media(max-width:600px){.weekly-filter{grid-template-columns:1fr}.weekly-rank-card{grid-template-columns:48px minmax(0,1fr);}.weekly-rank-score{grid-column:2;text-align:left}.weekly-rank-score small{display:inline;margin-left:5px}.weekly-subject-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -102,6 +127,7 @@ body{background:linear-gradient(145deg,#f7faff 0%,#f5f0ff 55%,#eee8ff 100%)}
     <button type="button" class="nav-item" data-view="students-view"><span class="menu-icon">♙</span><span>My Students</span></button>
     <button type="button" class="nav-item" data-view="records-view"><span class="menu-icon">▤</span><span>Student Records</span></button>
     <button type="button" class="nav-item" data-view="standings-view"><span class="menu-icon">🏆</span><span>Comprehensive Standings</span></button>
+    <button type="button" class="nav-item" data-view="weekly-rankings-view"><span class="menu-icon">🥇</span><span>Weekly CBT Rankings</span></button>
     <button type="button" class="nav-item" data-view="followup-view"><span class="menu-icon">✎</span><span>Follow-up Notes</span></button>
     <button type="button" class="nav-item" data-go="overview"><span class="menu-icon">↗</span><span>Back to Dashboard</span></button>
   </nav>
@@ -142,6 +168,20 @@ body{background:linear-gradient(145deg,#f7faff 0%,#f5f0ff 55%,#eee8ff 100%)}
 <p class="note">Average score is calculated from recorded tests converted to the JAMB /400 scale. Total points is the sum of those converted scores. Students without recorded scores remain listed.</p>
 </section>
 </section>
+<section id="weekly-rankings-view" class="coach-view hidden">
+<section class="card">
+  <div class="head"><div><p class="eyebrow">WEEKLY ACADEMIC PERFORMANCE</p><h2>Weekly CBT Rankings</h2><p class="sub">Rank your assigned students by their best submitted weekly CBT score, converted to JAMB /400.</p></div><button class="btn soft" id="refreshWeeklyRankings" type="button">↻ Refresh</button></div>
+  <div class="weekly-filter">
+    <div class="field"><label for="weeklyRankWeek">Select week (Monday)</label><input id="weeklyRankWeek" type="date"></div>
+    <p class="note">Only submitted CBT attempts within the selected Monday–Sunday week are ranked. Students without a submitted attempt are listed separately.</p>
+  </div>
+  <div id="weeklyRankMessage" class="status" role="status" aria-live="polite">Load this week's CBT rankings after signing in.</div>
+  <div id="weeklyRankSummary" class="weekly-rank-summary"></div>
+  <div id="weeklyRankList" class="weekly-rank-list"></div>
+  <div id="weeklyUnranked" class="weekly-unranked"></div>
+  <p class="note">Ties share the same position. Subject scores show the marks awarded in each subject for the ranked examination. The ranking is limited to students currently assigned to your coach account.</p>
+</section>
+</section>
 <section id="followup-view" class="coach-view hidden">
 <section class="card"><div class="head"><div><p class="eyebrow">STUDENT SUPPORT</p><h2>Follow-up notes</h2><p class="sub">Record concerns and action taken for a selected student.</p></div><button type="button" class="btn soft" data-go="students-view">Choose student</button></div>
 <form id="noteForm"><div class="field"><label for="noteStudent">Selected student</label><input id="noteStudent" readonly placeholder="Select a student first"></div>
@@ -161,7 +201,7 @@ const API="https://jta-student-backend.justifiedtutorsacademy.workers.dev", $=id
 const COACH_SESSION_KEY="jta_coach_portal_session_v1";
 const COACH_IDLE_LIMIT_MS=30*60*1000; // 30 minutes of inactivity
 const COACH_LAST_ACTIVITY_KEY="jta_coach_last_activity_v1";
-let token="",coach=null,students=[],selected=null,idleTimer=null,lastActivityWrite=0;
+let token="",coach=null,students=[],selected=null,idleTimer=null,lastActivityWrite=0,weeklyRankings=[],weeklyUnranked=[];
 function getCoachStorage(name){
   try{return window[name]||null}catch(_){return null}
 }
@@ -250,7 +290,7 @@ $("openCoachMenu").addEventListener("click",openCoachMenu);
 $("closeCoachMenu").addEventListener("click",closeCoachMenu);
 $("coachMenuBackdrop").addEventListener("click",closeCoachMenu);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCoachMenu()});
-function openView(id){document.querySelectorAll(".coach-view").forEach(v=>v.classList.toggle("hidden",v.id!==id));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===id));closeCoachMenu();if(id==="students-view")renderStudents();if(id==="standings-view")loadStandings();window.scrollTo({top:0,behavior:"smooth"})}
+function openView(id){document.querySelectorAll(".coach-view").forEach(v=>v.classList.toggle("hidden",v.id!==id));document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===id));closeCoachMenu();if(id==="students-view")renderStudents();if(id==="standings-view")loadStandings();if(id==="weekly-rankings-view")loadWeeklyRankings();window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.view)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>openView(b.dataset.go)));
 async function request(path,options={}){const headers={"Content-Type":"application/json",...(options.headers||{})};if(token)headers.Authorization="Bearer "+token;const res=await fetch(API+path,{...options,headers,cache:"no-store"});let data={};try{data=await res.json()}catch(_){}if(!res.ok){const error=new Error(data.error||"Request failed ("+res.status+").");error.status=res.status;throw error}return data}
@@ -355,6 +395,87 @@ try{const d=await request("/api/coach/standings");standings=Array.isArray(d.stan
 catch(e){standings=[];renderStandings();message($("standingsMessage"),e.message,"error")}
 finally{if(btn)btn.disabled=false}
 }
+function mondayUtcInput(date=new Date()){
+  const d=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()));
+  d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));
+  return d.toISOString().slice(0,10);
+}
+function ordinalRank(rank){
+  const n=Number(rank)||0,mod10=n%10,mod100=n%100;
+  return n+(mod100>=11&&mod100<=13?"th":mod10===1?"st":mod10===2?"nd":mod10===3?"rd":"th");
+}
+function renderWeeklyRankings(){
+  const root=$("weeklyRankList"),unrankedRoot=$("weeklyUnranked");
+  root.replaceChildren();unrankedRoot.replaceChildren();
+  const ranked=weeklyRankings;
+  if(!ranked.length){
+    const empty=document.createElement("div");empty.className="weekly-empty";
+    empty.textContent="No submitted CBT examinations were found for your assigned students in this week.";
+    root.append(empty);
+  }
+  ranked.forEach((s,index)=>{
+    const card=document.createElement("article");card.className="weekly-rank-card";
+    const pos=document.createElement("div");pos.className="weekly-rank-position";pos.textContent=ordinalRank(s.rank||index+1);
+    const identity=document.createElement("div");
+    const name=document.createElement("div");name.className="weekly-rank-name";name.textContent=s.fullName||"Unnamed student";
+    const meta=document.createElement("div");meta.className="weekly-rank-meta";meta.textContent=(s.studentCode||"No JTA code")+" · "+(s.department||"Department unavailable")+" · "+(s.examTitle||"Weekly CBT");
+    identity.append(name,meta);
+    const score=document.createElement("div");score.className="weekly-rank-score";score.textContent=Number(s.jambScore||0).toFixed(1)+"/400";
+    const scoreSub=document.createElement("small");scoreSub.textContent="JAMB score";score.append(scoreSub);
+    const detail=document.createElement("div");detail.className="weekly-rank-detail";detail.hidden=true;
+    const combo=document.createElement("p");combo.className="weekly-rank-meta";
+    const comboValues=Array.isArray(s.subjectCombination)&&s.subjectCombination.length?s.subjectCombination:(s.subjectBreakdown||[]).map(x=>x.subject);
+    combo.textContent="Subject combination: "+(comboValues.length?comboValues.join(" · "):"Not recorded");
+    const subjectGrid=document.createElement("div");subjectGrid.className="weekly-subject-grid";
+    (s.subjectBreakdown||[]).forEach(sub=>{
+      const box=document.createElement("div");box.className="weekly-subject";
+      const label=document.createElement("strong");label.textContent=sub.subject||"Unassigned";
+      const value=document.createElement("span");value.textContent=Number(sub.score||0).toFixed(1)+" / "+Number(sub.totalMarks||0).toFixed(1);
+      box.append(label,value);subjectGrid.append(box);
+    });
+    if(!(s.subjectBreakdown||[]).length){const no=document.createElement("div");no.className="weekly-empty";no.textContent="Subject-level marks are not available for this attempt.";subjectGrid.append(no)}
+    const examMeta=document.createElement("p");examMeta.className="weekly-rank-meta";
+    examMeta.textContent="Exam date: "+(s.submittedAt||"—")+" · Attempts this week: "+(s.attemptsThisWeek||1);
+    detail.append(combo,subjectGrid,examMeta);
+    const actions=document.createElement("div");actions.className="weekly-rank-actions";
+    const toggle=document.createElement("button");toggle.type="button";toggle.textContent="View subject scores";
+    toggle.addEventListener("click",()=>{detail.hidden=!detail.hidden;toggle.textContent=detail.hidden?"View subject scores":"Hide subject scores"});
+    actions.append(toggle);detail.append(actions);
+    card.append(pos,identity,score,detail);root.append(card);
+  });
+  if(weeklyUnranked.length){
+    const heading=document.createElement("h3");heading.textContent="Awaiting a submitted CBT this week";
+    const list=document.createElement("div");list.className="weekly-unranked-list";
+    weeklyUnranked.forEach(s=>{const tag=document.createElement("span");tag.textContent=(s.studentCode||"JTA code")+" · "+(s.fullName||"Student");list.append(tag)});
+    unrankedRoot.append(heading,list);
+  }
+  $("weeklyRankSummary").replaceChildren();
+  const summary=["Ranked students: "+ranked.length,"Not yet ranked: "+weeklyUnranked.length];
+  summary.forEach(t=>{const el=document.createElement("span");el.textContent=t;$("weeklyRankSummary").append(el)});
+}
+async function loadWeeklyRankings(){
+  const btn=$("refreshWeeklyRankings");if(btn)btn.disabled=true;
+  try{
+    if(!$("weeklyRankWeek").value)$("weeklyRankWeek").value=mondayUtcInput();
+    const weekStart=$("weeklyRankWeek").value;
+    const d=await request("/api/coach/weekly-cbt-rankings?weekStart="+encodeURIComponent(weekStart));
+    weeklyRankings=Array.isArray(d.rankings)?d.rankings:[];
+    weeklyUnranked=Array.isArray(d.unranked)?d.unranked:[];
+    renderWeeklyRankings();
+    message($("weeklyRankMessage"),"Week: "+(d.weekStart||weekStart)+" to "+(d.weekEnd||"")+" · "+(d.scoreBasis||"Ranked by best submitted weekly CBT score."),"success");
+  }catch(e){
+    weeklyRankings=[];weeklyUnranked=[];renderWeeklyRankings();
+    message($("weeklyRankMessage"),e.message,"error");
+    if(e.status===401)showCoachLogin("Your coach session has expired. Please sign in again.");
+  }finally{if(btn)btn.disabled=false}
+}
+$("weeklyRankWeek").addEventListener("change",()=>{
+  if(!$("weeklyRankWeek").value)return;
+  const d=new Date($("weeklyRankWeek").value+"T00:00:00Z");
+  if(d.getUTCDay()!==1){message($("weeklyRankMessage"),"Please select a Monday to view a complete JTA week.","error");return}
+  loadWeeklyRankings();
+});
+$("refreshWeeklyRankings").addEventListener("click",loadWeeklyRankings);
 $("standingsSearch").addEventListener("input",renderStandings);
 $("refreshStandingsButton").addEventListener("click",loadStandings);
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("loginButton");btn.disabled=true;btn.textContent="Signing in…";$("loginMessage").classList.add("hidden");try{const d=await request("/api/coach/login",{method:"POST",body:JSON.stringify({email:$("email").value.trim().toLowerCase(),password:$("password").value})});if(!d.token||!d.coach)throw Error("Login response was incomplete.");token=d.token;coach=d.coach;const store=getCoachStorage("localStorage");if(store){try{store.setItem(COACH_LAST_ACTIVITY_KEY,String(Date.now()))}catch(_){}}lastActivityWrite=Date.now();const sessionSaved=saveCoachSession();scheduleIdleLogout();$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");openView("overview");$("coachIdentity").textContent=coach.full_name+" · "+coach.email;await loadStudents();if(!sessionSaved)message($("studentsMessage"),"You are signed in, but this browser did not allow the session to be saved. Reload may require signing in again. Check your browser site-storage settings.","error")}catch(err){clearCoachSession();message($("loginMessage"),err.message,"error")}finally{btn.disabled=false;btn.textContent="Sign in securely →"}});
@@ -388,6 +509,7 @@ async function restoreCoachSession(){
     else message($("studentsMessage"),"Your session is still saved, but the portal could not verify it right now. Check your connection and tap Refresh.","error");
   }
 }
+$("weeklyRankWeek").value=mondayUtcInput();
 restoreCoachSession();
 })();
 </script>
