@@ -69,6 +69,13 @@ body{background:linear-gradient(145deg,#f7faff 0%,#f5f0ff 55%,#eee8ff 100%)}
 @media(min-width:900px){.coach-menu-drawer{width:390px}}
 @media(max-width:520px){.coach-menu-drawer{padding:22px 16px 26px}.coach-menu-drawer .nav-item{min-height:66px;border-radius:19px}.menu-icon{width:44px;height:44px;flex-basis:44px}}
 .coach-menu-bar{position:sticky;top:0;z-index:35;margin:0 -12px 18px;padding:12px max(12px,calc((100vw - 1100px)/2));background:rgba(247,246,255,.97);border-bottom:1px solid #e5def5;backdrop-filter:blur(12px)}.overview-welcome{margin-top:0}
+
+/* Restored dashboard metrics: keep visible on the Coach Portal overview. */
+#dashboardStatsRestored{display:grid!important;visibility:visible!important;opacity:1!important}
+#dashboardStatsRestored .stat{display:block!important;visibility:visible!important;min-height:118px}
+#dashboardStatsRestored .stat small,#dashboardStatsRestored .num{display:block!important}
+@media(max-width:700px){#dashboardStatsRestored{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:460px){#dashboardStatsRestored .stat:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -106,21 +113,13 @@ body{background:linear-gradient(145deg,#f7faff 0%,#f5f0ff 55%,#eee8ff 100%)}
     <p class="sub">Review assigned students and support their progress.</p>
     <span class="pill">Coach signed in</span>
   </section>
-  <div class="stats">
-    <div class="stat">
-      <small>Assigned students</small>
-      <div class="num" id="studentCount">—</div>
-    </div>
-    <div class="stat">
-      <small>Attendance records</small>
-      <div class="num" id="attendanceCount">—</div>
-    </div>
-    <div class="stat">
-      <small>Score records</small>
-      <div class="num" id="scoreCount">—</div>
-    </div>
-  </div>
+  <section id="dashboardStatsRestored" class="stats dashboard-stats-restored" aria-label="Coach dashboard statistics">
+    <article class="stat"><small>Assigned students</small><div class="num" id="studentCount">—</div></article>
+    <article class="stat"><small>Attendance records</small><div class="num" id="attendanceCount">—</div></article>
+    <article class="stat"><small>Score records</small><div class="num" id="scoreCount">—</div></article>
+  </section>
 </section>
+
 <section id="students-view" class="coach-view hidden">
 <section class="card"><div class="head"><div><p class="eyebrow">STUDENT MANAGEMENT</p><h2>Your assigned students</h2><p class="sub">Only students assigned to your coach account should appear here.</p></div><button class="btn soft" id="refreshButton" type="button">↻ Refresh</button></div>
 <div class="toolbar"><div><label for="studentSearch">Search students</label><input id="studentSearch" type="search" placeholder="Search by name, JTA code or email"></div></div>
