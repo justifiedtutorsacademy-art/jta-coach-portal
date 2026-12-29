@@ -147,47 +147,79 @@ body{background:linear-gradient(145deg,#f7faff 0%,#f5f0ff 55%,#eee8ff 100%)}
 "use strict";
 const API="https://jta-student-backend.justifiedtutorsacademy.workers.dev", $=id=>document.getElementById(id);
 const COACH_SESSION_KEY="jta_coach_portal_session_v1";
-let token="",coach=null,students=[],selected=null;
+const COACH_IDLE_LIMIT_MS=30*60*1000; // 30 minutes of inactivity
+const COACH_LAST_ACTIVITY_KEY="jta_coach_last_activity_v1";
+let token="",coach=null,students=[],selected=null,idleTimer=null,lastActivityWrite=0;
 function getCoachStorage(name){
-  // Accessing window.localStorage/sessionStorage can itself throw in restricted
-  // browser contexts, so the property lookup must also be inside try/catch.
   try{return window[name]||null}catch(_){return null}
 }
 function saveCoachSession(){
   if(!token||!coach)return false;
-  const payload=JSON.stringify({token,coach,savedAt:Date.now()});
-  let saved=false;
-  for(const name of ["localStorage","sessionStorage"]){
-    const store=getCoachStorage(name);
-    if(!store)continue;
-    try{
-      store.setItem(COACH_SESSION_KEY,payload);
-      const check=store.getItem(COACH_SESSION_KEY);
-      if(check===payload)saved=true;
-    }catch(_){}
-  }
-  return saved;
+  const store=getCoachStorage("localStorage");
+  if(!store)return false;
+  try{
+    const payload=JSON.stringify({token,coach,savedAt:Date.now()});
+    store.setItem(COACH_SESSION_KEY,payload);
+    if(!store.getItem(COACH_LAST_ACTIVITY_KEY))store.setItem(COACH_LAST_ACTIVITY_KEY,String(Date.now()));
+    return store.getItem(COACH_SESSION_KEY)===payload;
+  }catch(_){return false}
 }
 function readCoachSession(){
-  for(const name of ["localStorage","sessionStorage"]){
-    const store=getCoachStorage(name);
-    if(!store)continue;
-    try{
-      const raw=store.getItem(COACH_SESSION_KEY);
-      if(!raw)continue;
-      const value=JSON.parse(raw);
-      if(value&&typeof value.token==="string"&&value.token&&value.coach&&typeof value.coach==="object")return value;
-    }catch(_){}
-  }
+  const store=getCoachStorage("localStorage");
+  if(!store)return null;
+  try{
+    const raw=store.getItem(COACH_SESSION_KEY);
+    if(!raw)return null;
+    const value=JSON.parse(raw);
+    if(value&&typeof value.token==="string"&&value.token&&value.coach&&typeof value.coach==="object")return value;
+  }catch(_){}
   return null;
+}
+function getLastActivity(){
+  const store=getCoachStorage("localStorage");
+  if(!store)return 0;
+  try{
+    const value=Number(store.getItem(COACH_LAST_ACTIVITY_KEY));
+    return Number.isFinite(value)&&value>0?value:0;
+  }catch(_){return 0}
 }
 function clearCoachSession(){
   token="";coach=null;
-  for(const name of ["localStorage","sessionStorage"]){
-    const store=getCoachStorage(name);
-    if(store){try{store.removeItem(COACH_SESSION_KEY)}catch(_){}}
-  }
+  if(idleTimer){clearTimeout(idleTimer);idleTimer=null}
+  const store=getCoachStorage("localStorage");
+  if(store){try{store.removeItem(COACH_SESSION_KEY);store.removeItem(COACH_LAST_ACTIVITY_KEY)}catch(_){}}
 }
+function scheduleIdleLogout(){
+  if(idleTimer)clearTimeout(idleTimer);
+  if(!token)return;
+  const remaining=Math.max(0,COACH_IDLE_LIMIT_MS-(Date.now()-getLastActivity()));
+  idleTimer=setTimeout(()=>{
+    if(!token)return;
+    const stillRemaining=COACH_IDLE_LIMIT_MS-(Date.now()-getLastActivity());
+    if(stillRemaining>0){scheduleIdleLogout();return}
+    showCoachLogin("You were signed out after 30 minutes of inactivity. Please sign in again.");
+  },remaining);
+}
+function recordCoachActivity(){
+  if(!token)return;
+  const now=Date.now();
+  // Avoid writing to storage on every scroll or pointer event.
+  if(now-lastActivityWrite>15000){
+    const store=getCoachStorage("localStorage");
+    if(store){try{store.setItem(COACH_LAST_ACTIVITY_KEY,String(now));lastActivityWrite=now}catch(_){}}
+  }
+  scheduleIdleLogout();
+}
+["pointerdown","keydown","touchstart","scroll","click"].forEach(type=>{
+  document.addEventListener(type,recordCoachActivity,{passive:true});
+});
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"&&token){
+    if(Date.now()-getLastActivity()>=COACH_IDLE_LIMIT_MS){
+      showCoachLogin("You were signed out after 30 minutes of inactivity. Please sign in again.");
+    }else scheduleIdleLogout();
+  }
+});
 function showCoachLogin(note){clearCoachSession();students=[];selected=null;standings=[];$("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("password").value="";$("students").replaceChildren();clearSelected();if(note)message($("loginMessage"),note,"error")}
 function message(el,text,kind=""){el.textContent=text;el.className="status"+(kind?" "+kind:"")}
 function closeCoachMenu(){
@@ -313,7 +345,7 @@ finally{if(btn)btn.disabled=false}
 }
 $("standingsSearch").addEventListener("input",renderStandings);
 $("refreshStandingsButton").addEventListener("click",loadStandings);
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("loginButton");btn.disabled=true;btn.textContent="Signing in…";$("loginMessage").classList.add("hidden");try{const d=await request("/api/coach/login",{method:"POST",body:JSON.stringify({email:$("email").value.trim().toLowerCase(),password:$("password").value})});if(!d.token||!d.coach)throw Error("Login response was incomplete.");token=d.token;coach=d.coach;const sessionSaved=saveCoachSession();$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");openView("overview");$("coachIdentity").textContent=coach.full_name+" · "+coach.email;await loadStudents();if(!sessionSaved)message($("studentsMessage"),"You are signed in, but this browser did not allow the session to be saved. Reload may require signing in again. Check your browser site-storage settings.","error")}catch(err){clearCoachSession();message($("loginMessage"),err.message,"error")}finally{btn.disabled=false;btn.textContent="Sign in securely →"}});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("loginButton");btn.disabled=true;btn.textContent="Signing in…";$("loginMessage").classList.add("hidden");try{const d=await request("/api/coach/login",{method:"POST",body:JSON.stringify({email:$("email").value.trim().toLowerCase(),password:$("password").value})});if(!d.token||!d.coach)throw Error("Login response was incomplete.");token=d.token;coach=d.coach;const store=getCoachStorage("localStorage");if(store){try{store.setItem(COACH_LAST_ACTIVITY_KEY,String(Date.now()))}catch(_){}}lastActivityWrite=Date.now();const sessionSaved=saveCoachSession();scheduleIdleLogout();$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");openView("overview");$("coachIdentity").textContent=coach.full_name+" · "+coach.email;await loadStudents();if(!sessionSaved)message($("studentsMessage"),"You are signed in, but this browser did not allow the session to be saved. Reload may require signing in again. Check your browser site-storage settings.","error")}catch(err){clearCoachSession();message($("loginMessage"),err.message,"error")}finally{btn.disabled=false;btn.textContent="Sign in securely →"}});
 $("studentSearch").addEventListener("input",renderStudents);$("refreshButton").addEventListener("click",loadStudents);
 $("noteForm").addEventListener("submit",async e=>{e.preventDefault();if(!selected){message($("noteMessage"),"Choose a student from My Students before saving a follow-up note.","error");openView("students-view");return}const action=$("actionTaken").value.trim();if(!action){message($("noteMessage"),"Please enter the action taken.","error");return}const btn=$("saveNoteButton");btn.disabled=true;try{await request("/api/coach/follow-up-notes",{method:"POST",body:JSON.stringify({studentId:selected.id,attendanceConcern:$("attendanceConcern").value.trim(),academicConcern:$("academicConcern").value.trim(),actionTaken:action,nextFollowUpDate:$("nextDate").value||null})});$("noteForm").reset();$("noteStudent").value=(selected.student_code||"")+" — "+(selected.full_name||"");message($("noteMessage"),"Follow-up note saved successfully.","success")}catch(err){message($("noteMessage"),err.message,"error")}finally{btn.disabled=false}});
 $("logoutButton").addEventListener("click",()=>{clearCoachSession();students=[];selected=null;standings=[];$("dashboard").classList.add("hidden");openView("overview");$("loginPanel").classList.remove("hidden");$("password").value="";$("students").replaceChildren();$("studentSearch").value="";clearSelected();$("studentCount").textContent=$("attendanceCount").textContent=$("scoreCount").textContent="—";message($("loginMessage"),"You have signed out.","success")});
@@ -321,6 +353,18 @@ async function restoreCoachSession(){
   const saved=readCoachSession();
   if(!saved)return;
   token=saved.token;coach=saved.coach;
+  let last=getLastActivity();
+  if(!last){
+    last=Number(saved.savedAt)||Date.now();
+    const store=getCoachStorage("localStorage");
+    if(store){try{store.setItem(COACH_LAST_ACTIVITY_KEY,String(last))}catch(_){}}
+  }
+  if(Date.now()-last>=COACH_IDLE_LIMIT_MS){
+    clearCoachSession();
+    message($("loginMessage"),"Your session expired after 30 minutes of inactivity. Please sign in again.","error");
+    return;
+  }
+  scheduleIdleLogout();
   $("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");
   $("coachIdentity").textContent=(coach.full_name||"Coach")+" · "+(coach.email||"");
   openView("overview");
