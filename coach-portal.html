@@ -101,6 +101,19 @@ body{background:linear-gradient(145deg,#f7faff 0%,#f5f0ff 55%,#eee8ff 100%)}
 .weekly-unranked-list span{background:#f2f4f8;border:1px solid #e1e5ec;border-radius:9px;padding:7px 9px;color:#657086;font-size:12px}
 .weekly-empty{padding:18px;text-align:center;border:1px dashed #cbd5e1;border-radius:13px;color:var(--muted)}
 @media(max-width:600px){.weekly-filter{grid-template-columns:1fr}.weekly-rank-card{grid-template-columns:48px minmax(0,1fr);}.weekly-rank-score{grid-column:2;text-align:left}.weekly-rank-score small{display:inline;margin-left:5px}.weekly-subject-grid{grid-template-columns:1fr 1fr}}
+
+.directory-summary{display:flex;align-items:baseline;gap:7px;margin:14px 0 2px;color:var(--muted);font-size:12px}.directory-summary strong{font-size:15px;color:var(--navy)}
+.student-directory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.student-directory-card{min-width:0;padding:16px;border:1px solid var(--border);border-radius:15px;background:linear-gradient(145deg,#fff,#fbf9ff);box-shadow:0 7px 20px #47358a0a}
+.student-directory-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.student-directory-number{font-size:10px;font-weight:850;letter-spacing:.1em;color:#737b98}
+.student-assigned-pill{font-size:10px;font-weight:850;color:#137447;background:#e8f8ef;border-radius:99px;padding:5px 9px}
+.student-name-link{display:block;border:0;background:transparent;padding:0;text-align:left;color:#17213b;font-size:18px;font-weight:850;line-height:1.25;overflow-wrap:anywhere}
+.student-name-link:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+.student-directory-code,.student-directory-dept{font-size:12px!important;color:#68708a!important;margin:8px 0!important;overflow-wrap:anywhere}
+.student-open-button{width:100%;margin-top:9px;font-size:12px;padding:9px 11px;min-height:39px}
+@media(max-width:620px){.student-directory-grid{grid-template-columns:1fr}.student-directory-card{padding:14px}}
+
 </style>
 </head>
 <body>
@@ -300,31 +313,30 @@ const root=$("students");root.replaceChildren();
 const q=$("studentSearch").value.trim().toLowerCase();
 const matches=students
 .filter(s=>[s.full_name,s.student_code,s.email,s.department].some(v=>String(v||"").toLowerCase().includes(q)))
-.sort((a,b)=>String(a.student_code||"").localeCompare(String(b.student_code||""),undefined,{numeric:true,sensitivity:"base"}));
+.sort((a,b)=>String(a.full_name||"").localeCompare(String(b.full_name||""),undefined,{sensitivity:"base"}));
+const summary=document.createElement("div");summary.className="directory-summary";
+const count=document.createElement("strong");count.textContent=matches.length+" student"+(matches.length===1?"":"s");
+const caption=document.createElement("span");caption.textContent=q?"matching your search":"assigned to your coach account";
+summary.append(count,caption);root.append(summary);
 if(!matches.length){
 const e=document.createElement("div");e.className="empty";
 e.textContent=students.length?"No students match your search.":"No students are assigned to this coach account yet.";
 root.append(e);return;
 }
-const wrap=document.createElement("div");wrap.className="student-list-wrap";
-const table=document.createElement("table");table.className="student-list-table";
-const thead=document.createElement("thead"),tbody=document.createElement("tbody");
-thead.innerHTML="<tr><th>S/N</th><th>JTA registration number</th><th>Student</th><th>Department</th></tr>";
+const grid=document.createElement("div");grid.className="student-directory-grid";
 matches.forEach((s,index)=>{
-const tr=document.createElement("tr");
-const serial=document.createElement("td");serial.textContent=String(index+1);
-const regCell=document.createElement("td");
-const regButton=document.createElement("button");regButton.type="button";regButton.className="regno-button";
-regButton.textContent=s.student_code||"REG NO. UNAVAILABLE";
-regButton.setAttribute("aria-label","View records for "+(s.student_code||s.full_name||"student"));
-regButton.addEventListener("click",()=>selectStudent(s));
-regCell.append(regButton);
-const name=document.createElement("td");name.textContent=s.full_name||"Unnamed student";
-const email=document.createElement("span");email.className="student-secondary";email.textContent=s.email||"";name.append(email);
-const dept=document.createElement("td");dept.textContent=s.department||"—";
-tr.append(serial,regCell,name,dept);tbody.append(tr);
+const card=document.createElement("article");card.className="student-directory-card";
+const top=document.createElement("div");top.className="student-directory-top";
+const serial=document.createElement("span");serial.className="student-directory-number";serial.textContent="STUDENT "+String(index+1).padStart(2,"0");
+const assigned=document.createElement("span");assigned.className="student-assigned-pill";assigned.textContent="Assigned";
+top.append(serial,assigned);
+const name=document.createElement("button");name.type="button";name.className="student-name-link";name.textContent=s.full_name||"Unnamed student";name.setAttribute("aria-label","Open performance record for "+(s.full_name||"student"));name.addEventListener("click",()=>selectStudent(s));
+const code=document.createElement("p");code.className="student-directory-code";code.textContent="JTA REG NO: "+(s.student_code||"Unavailable");
+const dept=document.createElement("p");dept.className="student-directory-dept";dept.textContent="Department: "+(s.department||"Not recorded");
+const action=document.createElement("button");action.type="button";action.className="btn primary student-open-button";action.textContent="View student record →";action.addEventListener("click",()=>selectStudent(s));
+card.append(top,name,code,dept,action);grid.append(card);
 });
-table.append(thead,tbody);wrap.append(table);root.append(wrap);
+root.append(grid);
 }
 async function loadStudents(){$("refreshButton").disabled=true;try{const d=await request("/api/coach/students");students=Array.isArray(d.students)?d.students:[];if($("studentCount"))$("studentCount").textContent=students.length;if($("attendanceCount"))$("attendanceCount").textContent=d.attendanceCount??"—";if($("scoreCount"))$("scoreCount").textContent=d.scoreCount??"—";message($("studentsMessage"),students.length+" assigned student(s) loaded.","success");renderStudents();if(selected&&!students.some(s=>s.id===selected.id))clearSelected()}catch(e){students=[];renderStudents();["studentCount","attendanceCount","scoreCount"].forEach(id=>{if($(id))$(id).textContent="—"});message($("studentsMessage"),e.message,"error");if(e.status===401)throw e}finally{$("refreshButton").disabled=false}}
 function clearSelected(){selected=null;$("studentProfile").classList.add("hidden");$("recordPrompt").classList.remove("hidden");$("recordPrompt").textContent="Select a student from your assigned-students list.";$("noteStudent").value="";$("attendanceHistory").innerHTML='<p class="sub">No student selected.</p>';$("scoreHistory").innerHTML='<p class="sub">No student selected.</p>'}
