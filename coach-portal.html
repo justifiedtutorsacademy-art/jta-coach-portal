@@ -189,9 +189,9 @@ body{background:linear-gradient(145deg,#f7faff 0%,#f5f0ff 55%,#eee8ff 100%)}
     <button type="button" class="performance-card performance-action blue-card" data-profile-panel="attendance"><span class="performance-icon blue">▦</span><h3>Attendance</h3><strong id="attendanceMetric">—</strong><p id="attendanceCaption">Tap to view weekly attendance</p><span class="tap-hint">View attendance →</span></button>
   </div>
   <section id="profileDetail" class="profile-detail hidden" aria-live="polite"><div class="profile-detail-head"><div><p class="eyebrow" id="profileDetailEyebrow">STUDENT PROGRESS</p><h3 id="profileDetailTitle">Progress details</h3></div><button type="button" class="btn soft" id="closeProfileDetail">Close</button></div><div class="profile-week-filter"><label for="profileWeekSelect">Filter by week</label><select id="profileWeekSelect"><option value="all">All available weeks</option></select></div><div id="profileDetailContent"></div></section>
-  <section class="performance-info"><h3>Student information</h3><div class="profile-info-grid"><div><span>Parent/Guardian</span><strong id="profileParentPhone">Restricted contact details</strong></div><div><span>Email</span><strong id="profileEmail">—</strong></div></div><p class="note">Parent/guardian contact is shown only when the coach API explicitly returns an authorized contact value.</p></section>
+  <section class="performance-info hidden"><h3>Student information</h3><div class="profile-info-grid"><div><span>Parent/Guardian</span><strong id="profileParentPhone">Restricted contact details</strong></div><div><span>Email</span><strong id="profileEmail">—</strong></div></div><p class="note">Parent/guardian contact is shown only when the coach API explicitly returns an authorized contact value.</p></section>
 </div>
-<div class="records-grid">
+<div class="records-grid hidden">
 <div class="records-panel"><h3>Attendance</h3><div id="attendanceHistory"><p class="sub">No student selected.</p></div></div>
 <div class="records-panel"><h3>CBT scores</h3><div id="scoreHistory"><p class="sub">No student selected.</p></div></div>
 </div></section>
