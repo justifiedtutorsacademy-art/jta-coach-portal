@@ -6,22 +6,28 @@
 <meta name="theme-color" content="#2455bd">
 <title>Welcome to JTA</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#18233d;background:linear-gradient(135deg,#f7faff,#f2edff)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#18233d;background:linear-gradient(135deg,#f7faff,#f2edff)}
 main{width:min(100%,680px);text-align:center;background:#fff;border:1px solid #e7def5;border-radius:26px;padding:clamp(30px,7vw,58px) 24px;box-shadow:0 18px 50px #33206f12}
 .logo{width:76px;height:76px;margin:0 auto 22px;display:grid;place-items:center;border-radius:23px;background:linear-gradient(120deg,#1857bd,#8130bf);color:#fff;font-size:23px;font-weight:900}
 .eyebrow{margin:0 0 12px;color:#3159b5;font-size:12px;font-weight:850;letter-spacing:.18em}
 h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.12}
 p{margin:16px 0 0;color:#68708a;font-size:clamp(15px,2.5vw,18px);line-height:1.6}
-.accent{width:72px;height:5px;border-radius:9px;margin:28px auto 0;background:linear-gradient(90deg,#1857bd,#8130bf)}
+.accent{width:72px;height:5px;border-radius:9px;margin:28px auto;background:linear-gradient(90deg,#1857bd,#8130bf)}
+.portal-link{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:4px;padding:15px 24px;border-radius:14px;background:linear-gradient(110deg,#1857bd,#8130bf);color:#fff;text-decoration:none;font-weight:800;font-size:16px;box-shadow:0 8px 20px #5135a52b}
+.portal-link:focus-visible{outline:3px solid #e6b84b;outline-offset:4px}
+.note{font-size:12px;margin-top:16px}
 </style>
 </head>
 <body>
 <main>
-<div class="logo">JTA</div>
+<div class="logo" aria-label="JTA">JTA</div>
 <p class="eyebrow">JUSTIFIED TUTOR'S ACADEMY</p>
 <h1>Welcome to the JTA Team</h1>
 <p>Supporting every student's progress.</p>
 <div class="accent" aria-hidden="true"></div>
+<a class="portal-link" href="./coach-portal.html">Open Coach Portal <span aria-hidden="true">→</span></a>
+<p class="note">Coaches can sign in securely through the portal.</p>
 </main>
 </body>
 </html>
