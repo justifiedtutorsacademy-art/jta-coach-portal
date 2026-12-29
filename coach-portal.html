@@ -34,6 +34,10 @@
 @media(max-width:720px){.records-grid{grid-template-columns:1fr}.records-panel{padding:12px}.records-table{font-size:12px}}
 
 
+
+.performance-identity{padding:18px 0 20px;border-bottom:1px solid #e9e5ee}.performance-title-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.performance-identity h2{font-size:clamp(24px,4vw,34px);margin:12px 0 5px}.performance-identity p:not(.eyebrow){color:#6b7280;margin:5px 0;font-size:14px}.performance-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.performance-card{min-width:0;background:#f3f3f3;border-radius:16px;padding:17px 16px;min-height:170px}.performance-icon{display:inline-grid;place-items:center;width:28px;height:28px;font-size:22px;font-weight:800}.performance-icon.purple{color:#9252d6}.performance-icon.green{color:#16875a}.performance-icon.amber{color:#b7791f}.performance-icon.blue{color:#2784c7}.performance-card h3{font-size:17px;margin:12px 0}.performance-card strong{display:block;font-size:clamp(23px,4vw,32px);margin:8px 0;overflow-wrap:anywhere}.performance-card p{font-size:12px;color:#777;margin:8px 0 0}.performance-info{border-top:1px solid #e9e5ee;padding-top:18px}.performance-info h3{font-size:18px;margin:0 0 16px}.profile-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.profile-info-grid span,.profile-info-grid strong{display:block}.profile-info-grid span{font-size:12px;color:#737373}.profile-info-grid strong{font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+@media(max-width:520px){.performance-cards{gap:9px}.performance-card{padding:14px 12px;min-height:155px}.performance-card h3{font-size:15px}.profile-info-grid{grid-template-columns:1fr}.performance-title-row{align-items:flex-start;flex-direction:column}}
+
 .student-list-wrap{margin-top:14px;width:100%;overflow-x:auto;border:1px solid var(--border,#e5e7eb);border-radius:13px;background:#fff}
 .student-list-table{width:100%;border-collapse:collapse;min-width:390px;font-size:13px}
 .student-list-table th,.student-list-table td{padding:13px 12px;text-align:left;border-bottom:1px solid #eee6f5;vertical-align:middle}
@@ -166,7 +170,22 @@ body{background:linear-gradient(145deg,#f7faff 0%,#f5f0ff 55%,#eee8ff 100%)}
 </section>
 <section id="records-view" class="coach-view hidden">
 <section class="card"><div class="head"><div><p class="eyebrow">ACADEMIC MONITORING</p><h2>Student records</h2><p class="sub">Choose a student from My Students to review attendance and scores.</p></div><button type="button" class="btn soft" data-go="students-view">Choose student</button></div>
-<div id="recordPrompt" class="status">Select a student from your assigned-students list.</div><div id="studentProfile" class="hidden"></div>
+<div id="recordPrompt" class="status">Select a student from your assigned-students list.</div>
+<div id="studentProfile" class="hidden"></div>
+<div id="performanceProfile" class="hidden">
+  <section class="performance-identity">
+    <div class="performance-title-row"><p class="eyebrow">STUDENT PERFORMANCE PROFILE</p><span class="student-assigned-pill">Assigned student</span></div>
+    <h2 id="profileStudentName">Student Name</h2>
+    <p id="profileStudentCode">JTA REG NO: —</p><p id="profileStudentDepartment">Department: —</p>
+  </section>
+  <div class="performance-cards">
+    <article class="performance-card"><span class="performance-icon purple">♧</span><h3>Score Booster</h3><strong id="boosterMetric">Not connected</strong><p id="boosterCaption">Progress data is not available through the current coach API.</p></article>
+    <article class="performance-card"><span class="performance-icon green">▣</span><h3>Novel Progress</h3><strong id="novelMetric">Not connected</strong><p id="novelCaption">Wounds to Wings progress is not available through the current coach API.</p></article>
+    <article class="performance-card"><span class="performance-icon amber">▤</span><h3>Weekly CBT</h3><strong id="cbtMetric">—</strong><p id="cbtCaption">Completed weekly assessments</p></article>
+    <article class="performance-card"><span class="performance-icon blue">▦</span><h3>Attendance</h3><strong id="attendanceMetric">—</strong><p id="attendanceCaption">Based on recorded attendance</p></article>
+  </div>
+  <section class="performance-info"><h3>Student information</h3><div class="profile-info-grid"><div><span>Parent/Guardian</span><strong id="profileParentPhone">Restricted contact details</strong></div><div><span>Email</span><strong id="profileEmail">—</strong></div></div><p class="note">Parent/guardian contact is shown only when the coach API explicitly returns an authorized contact value.</p></section>
+</div>
 <div class="records-grid">
 <div class="records-panel"><h3>Attendance</h3><div id="attendanceHistory"><p class="sub">No student selected.</p></div></div>
 <div class="records-panel"><h3>CBT scores</h3><div id="scoreHistory"><p class="sub">No student selected.</p></div></div>
@@ -339,7 +358,7 @@ card.append(top,name,code,dept,action);grid.append(card);
 root.append(grid);
 }
 async function loadStudents(){$("refreshButton").disabled=true;try{const d=await request("/api/coach/students");students=Array.isArray(d.students)?d.students:[];if($("studentCount"))$("studentCount").textContent=students.length;if($("attendanceCount"))$("attendanceCount").textContent=d.attendanceCount??"—";if($("scoreCount"))$("scoreCount").textContent=d.scoreCount??"—";message($("studentsMessage"),students.length+" assigned student(s) loaded.","success");renderStudents();if(selected&&!students.some(s=>s.id===selected.id))clearSelected()}catch(e){students=[];renderStudents();["studentCount","attendanceCount","scoreCount"].forEach(id=>{if($(id))$(id).textContent="—"});message($("studentsMessage"),e.message,"error");if(e.status===401)throw e}finally{$("refreshButton").disabled=false}}
-function clearSelected(){selected=null;$("studentProfile").classList.add("hidden");$("recordPrompt").classList.remove("hidden");$("recordPrompt").textContent="Select a student from your assigned-students list.";$("noteStudent").value="";$("attendanceHistory").innerHTML='<p class="sub">No student selected.</p>';$("scoreHistory").innerHTML='<p class="sub">No student selected.</p>'}
+function clearSelected(){selected=null;$("studentProfile").classList.add("hidden");$("performanceProfile").classList.add("hidden");$("recordPrompt").classList.remove("hidden");$("recordPrompt").textContent="Select a student from your assigned-students list.";$("noteStudent").value="";$("attendanceHistory").innerHTML='<p class="sub">No student selected.</p>';$("scoreHistory").innerHTML='<p class="sub">No student selected.</p>'}
 function history(node,items,type){
 node.replaceChildren();
 const wrap=document.createElement("div");wrap.className="records-table-wrap";
@@ -385,7 +404,18 @@ tbody.append(tr);
 }
 table.append(thead,tbody);wrap.append(table);node.append(wrap);
 }
-async function selectStudent(s){selected=s;openView("records-view");$("recordPrompt").classList.add("hidden");$("studentProfile").classList.remove("hidden");$("studentProfile").textContent="Loading student records…";$("noteStudent").value=(s.student_code||"")+" — "+(s.full_name||"");$("attendanceHistory").replaceChildren();$("scoreHistory").replaceChildren();try{const d=await request("/api/coach/students/"+encodeURIComponent(s.id));if(!selected||selected.id!==s.id)return;$("studentProfile").textContent=(s.full_name||"Student")+" · "+(s.student_code||"");history($("attendanceHistory"),d.attendance||[],"attendance");history($("scoreHistory"),d.scores||[],"score")}catch(e){$("studentProfile").textContent="Could not load records: "+e.message}}
+async function selectStudent(s){
+selected=s;openView("records-view");$("recordPrompt").classList.add("hidden");$("studentProfile").classList.remove("hidden");$("studentProfile").textContent="Loading student performance…";$("performanceProfile").classList.add("hidden");$("noteStudent").value=(s.student_code||"")+" — "+(s.full_name||"");$("attendanceHistory").replaceChildren();$("scoreHistory").replaceChildren();
+try{const d=await request("/api/coach/students/"+encodeURIComponent(s.id));if(!selected||selected.id!==s.id)return;
+const student=d.student||s,attendance=Array.isArray(d.attendance)?d.attendance:[],scores=Array.isArray(d.scores)?d.scores:[];
+$("studentProfile").classList.add("hidden");$("performanceProfile").classList.remove("hidden");
+$("profileStudentName").textContent=student.full_name||"Student";$("profileStudentCode").textContent="JTA REG NO: "+(student.student_code||"—");$("profileStudentDepartment").textContent="Department: "+(student.department||"—");$("profileEmail").textContent=student.email||"—";
+const parent=student.parent_phone||student.parentPhone||"";$("profileParentPhone").textContent=parent||"Restricted contact details";
+const weekly=scores.filter(x=>/week|weekly/i.test(String(x.test_name||""))&&Number(x.max_score)>0);$("cbtMetric").textContent=weekly.length+" test"+(weekly.length===1?"":"s");$("cbtCaption").textContent=weekly.length?"Most recent: "+(weekly[0].test_name||"Weekly CBT"):"No weekly CBT score records found";
+const present=attendance.filter(x=>["present","attended"].includes(String(x.status||"").toLowerCase())).length;$("attendanceMetric").textContent=attendance.length?Math.round(present/attendance.length*100)+"%":"—";$("attendanceCaption").textContent=attendance.length?present+" present out of "+attendance.length+" recorded sessions":"No attendance records found";
+history($("attendanceHistory"),attendance,"attendance");history($("scoreHistory"),scores,"score");
+}catch(e){$("studentProfile").classList.remove("hidden");$("studentProfile").textContent="Could not load records: "+e.message}}
+
 
 let standings=[];
 function renderStandings(){
