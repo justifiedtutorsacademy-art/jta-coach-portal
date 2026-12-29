@@ -100,12 +100,26 @@ body{background:linear-gradient(145deg,#f7faff 0%,#f5f0ff 55%,#eee8ff 100%)}
   </nav>
 </aside>
 <section id="overview" class="coach-view">
-<section class="card overview-welcome">
-<p class="eyebrow">YOUR WORKSPACE</p>
-<h2>Coach dashboard</h2>
-<p class="sub">Review assigned students and support their progress.</p>
-<span class="pill">Coach signed in</span>
-</section>
+  <section class="card overview-welcome">
+    <p class="eyebrow">YOUR WORKSPACE</p>
+    <h2>Coach dashboard</h2>
+    <p class="sub">Review assigned students and support their progress.</p>
+    <span class="pill">Coach signed in</span>
+  </section>
+  <div class="stats">
+    <div class="stat">
+      <small>Assigned students</small>
+      <div class="num" id="studentCount">—</div>
+    </div>
+    <div class="stat">
+      <small>Attendance records</small>
+      <div class="num" id="attendanceCount">—</div>
+    </div>
+    <div class="stat">
+      <small>Score records</small>
+      <div class="num" id="scoreCount">—</div>
+    </div>
+  </div>
 </section>
 <section id="students-view" class="coach-view hidden">
 <section class="card"><div class="head"><div><p class="eyebrow">STUDENT MANAGEMENT</p><h2>Your assigned students</h2><p class="sub">Only students assigned to your coach account should appear here.</p></div><button class="btn soft" id="refreshButton" type="button">↻ Refresh</button></div>
